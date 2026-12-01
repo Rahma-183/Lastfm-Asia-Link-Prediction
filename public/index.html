@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LastFM Asia Graph Link Prediction & Sistem Rekomendasi Teman</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon">🎵</span>
+        <span>LastFM Graph ML</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#evaluasi">Evaluasi & Ablation</a>
+        <a href="#rekomendasi">Rekomendasi Teman</a>
+        <a href="#inspeksi">Inspeksi Pasangan</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="theme-btn" type="button" aria-label="Ganti Tema">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label">Mode Terang</span>
+        </button>
+        <a href="#rekomendasi" class="btn-cta">Coba Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="ringkasan">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">✨ Graph Mining & Machine Learning Portfolio</div>
+        <h1>
+          Prediksi Link &amp; <span class="gradient-text">Rekomendasi Teman</span> pada Graf Sosial LastFM Asia
+        </h1>
+        <p>
+          Menggabungkan heuristik topologi graf, pola <em>homophily</em> negara, komunitas Louvain,
+          <em>spectral graph embeddings</em> (NetMF-SVD), serta preferensi artis musik untuk memprediksi koneksi pertemanan baru secara akurat dan bebas <em>data leakage</em>.
+        </p>
+        <div class="hero-actions">
+          <a href="#rekomendasi" class="btn-cta">Simulasi Rekomendasi</a>
+          <a href="#evaluasi" class="theme-btn">Lihat Metrik &amp; Ablation</a>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <div class="hero-visual-header">
+          <span>Ringkasan Graf &amp; Model Terbaik</span>
+          <span class="pill" id="best-model-pill">Memuat...</span>
+        </div>
+        <div class="kpi-mini-grid">
+          <div class="kpi-mini">
+            <div class="label">Total Pengguna (Node)</div>
+            <div class="val" id="kpi-nodes">—</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="label">Koneksi Pertemanan (Edge)</div>
+            <div class="val" id="kpi-edges">—</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="label">Homophily Negara</div>
+            <div class="val" id="kpi-homophily">—</div>
+          </div>
+          <div class="kpi-mini">
+            <div class="label">Artis Musik Unik</div>
+            <div class="val" id="kpi-artists">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wave Divider -->
+    <div class="wave-divider">
+      <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+        <path fill="var(--wave-fill)" d="M0,32 C320,76 620,0 960,40 C1200,68 1350,20 1440,32 L1440,70 L0,70 Z"></path>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 3 Feature Highlights -->
+  <section class="section" style="background: var(--wave-fill); padding-top: 20px;">
+    <div class="container">
+      <div class="cards-3">
+        <div class="glass-card">
+          <div class="card-icon">🌏</div>
+          <h3>Homophily Negara 87,39%</h3>
+          <p class="desc">
+            Eksplorasi graf menunjukkan mayoritas koneksi berasal dari negara yang sama. Fitur <code>Same_Country</code> dan komunitas Louvain terbukti mendorong lonjakan akurasi prediksi.
+          </p>
+          <a href="#evaluasi" class="btn-pill" style="display:inline-block;text-decoration:none;">Lihat Ablation</a>
+        </div>
+        <div class="glass-card">
+          <div class="card-icon">🕸️</div>
+          <h3>16 Fitur Multi-Sinyal</h3>
+          <p class="desc">
+            Memadukan topologi lokal (CN, AA, RA), sentralitas PageRank, jalur terpendek, kemiripan artis berbasis <em>sparse CSR</em>, dan <em>NetMF-SVD Embeddings</em> 32-dimensi.
+          </p>
+          <a href="#evaluasi" class="btn-pill" style="display:inline-block;text-decoration:none;">Feature Importance</a>
+        </div>
+        <div class="glass-card">
+          <div class="card-icon">🎯</div>
+          <h3>Uji Realistis 2-Hop &amp; Top-K</h3>
+          <p class="desc">
+            Model diuji bukan hanya pada pasangan acak 1:1, melainkan juga skenario <em>Imbalanced (1:10)</em>, <em>2-Hop Hard Negatives</em>, serta ranking per user (<code>Hits@10</code>, <code>NDCG@10</code>).
+          </p>
+          <a href="#rekomendasi" class="btn-pill" style="display:inline-block;text-decoration:none;">Coba Live API</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Model Evaluation & Ablation Section -->
+  <section class="section" id="evaluasi">
+    <div class="container">
+      <div class="section-header">
+        <h2>Benchmark Model, Ablation Study &amp; Ranking Top-K</h2>
+        <p>Perbandingan metode Heuristik Graf Murni dengan Machine Learning di berbagai skenario pengujian.</p>
+      </div>
+
+      <div class="cards-2" style="margin-bottom: 22px;">
+        <div class="glass-card">
+          <div class="control-bar" style="justify-content: space-between; margin-bottom: 14px;">
+            <h3 style="margin:0;">Performa per Skenario Uji</h3>
+            <div class="field">
+              <select id="scenario-select">
+                <option value="Hard Negatives (2-Hop)">Hard Negatives (2-Hop)</option>
+                <option value="Balanced (1:1)">Balanced (1:1)</option>
+                <option value="Imbalanced (1:10)">Imbalanced (1:10)</option>
+                <option value="Train (1:1)">Train (1:1)</option>
+              </select>
+            </div>
+          </div>
+          <div id="benchmark-bars"></div>
+          <div class="table-wrap" style="margin-top: 14px;">
+            <table id="benchmark-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>AUC-ROC</th>
+                  <th>Avg Prec</th>
+                  <th>F1-Score</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3 style="margin-bottom: 14px;">Tingkat Kepentingan Fitur (Permutation AUC Drop — Random Forest)</h3>
+          <div id="importance-bars"></div>
+        </div>
+      </div>
+
+      <div class="cards-2">
+        <div class="glass-card">
+          <h3 style="margin-bottom: 12px;">Ablation Study 5 Tahap (Random Forest)</h3>
+          <div class="table-wrap">
+            <table id="ablation-table">
+              <thead>
+                <tr>
+                  <th>Tahap Fitur</th>
+                  <th>Fitur</th>
+                  <th>AUC (1:1)</th>
+                  <th>AUC (2-Hop)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3 style="margin-bottom: 12px;">Evaluasi Ranking Top-K per User (300 User Uji)</h3>
+          <div class="table-wrap">
+            <table id="topk-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Hits@5</th>
+                  <th>Hits@10</th>
+                  <th>MRR</th>
+                  <th>NDCG@10</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Friend Recommender -->
+  <section class="section" id="rekomendasi">
+    <div class="container">
+      <div class="section-header">
+        <h2>Simulasi Rekomendasi Teman &amp; Ego-Network</h2>
+        <p>Masukkan ID Pengguna (0 – 7623) untuk menghitung rekomendasi teman baru secara langsung melalui Python Serverless API.</p>
+      </div>
+
+      <div class="glass-card">
+        <div class="preset-row">
+          <button class="chip-btn active" data-uid="1" type="button">User Aktif (#1)</button>
+          <button class="chip-btn" data-uid="7237" type="button">Hub Derajat Tinggi (#7237)</button>
+          <button class="chip-btn" data-uid="763" type="button">User Menengah (#763)</button>
+          <button class="chip-btn" data-uid="0" type="button">Cold-Start / Derajat Kecil (#0)</button>
+        </div>
+
+        <div class="control-bar">
+          <div class="field">
+            <label for="rec-uid">ID Pengguna (0 - 7623)</label>
+            <input id="rec-uid" type="number" min="0" max="7623" value="1" />
+          </div>
+          <div class="field">
+            <label for="rec-topn">Jumlah Rekomendasi (Top-N)</label>
+            <input id="rec-topn" type="number" min="3" max="20" value="8" />
+          </div>
+          <div class="field" style="flex-direction: row; align-items: center; gap: 8px; padding-bottom: 8px;">
+            <input id="rec-same-country" type="checkbox" style="width:18px; height:18px;" />
+            <label for="rec-same-country" style="margin:0; font-size:0.86rem;">Hanya Sesama Negara</label>
+          </div>
+          <button id="btn-recommend" class="btn-cta" type="button">Prediksi Rekomendasi</button>
+        </div>
+
+        <div id="user-profile-strip" class="preset-row" style="margin-bottom: 18px;"></div>
+
+        <div class="cards-2">
+          <div>
+            <h3 style="margin-bottom: 10px; font-size: 0.95rem;">Visualisasi Ego-Network (Biru: Teman Saat Ini | Hijau: Prediksi Baru)</h3>
+            <svg id="ego-svg" viewBox="0 0 560 410"></svg>
+          </div>
+          <div>
+            <h3 style="margin-bottom: 10px; font-size: 0.95rem;">Top Rekomendasi &amp; Alasan</h3>
+            <div id="rec-list" class="rec-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pair Inspector -->
+  <section class="section" id="inspeksi">
+    <div class="container">
+      <div class="section-header">
+        <h2>Inspeksi Pasangan: Mengapa Dua User Diprediksi Terhubung?</h2>
+        <p>Masukkan dua ID pengguna untuk melihat kontribusi <em>log-odds</em> dari masing-masing fitur terhadap peluang koneksi.</p>
+      </div>
+
+      <div class="glass-card">
+        <div class="control-bar">
+          <div class="field">
+            <label for="pair-u">ID User A</label>
+            <input id="pair-u" type="number" min="0" max="7623" value="6876" />
+          </div>
+          <div class="field">
+            <label for="pair-v">ID User B</label>
+            <input id="pair-v" type="number" min="0" max="7623" value="3632" />
+          </div>
+          <button id="btn-explain" class="btn-cta" type="button">Analisis Pasangan</button>
+        </div>
+
+        <div id="pair-metrics" class="preset-row" style="margin-bottom: 18px;"></div>
+        <div id="pair-contributions"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-strip">
+    <div class="container">
+      LastFM Asia Social Network Link Prediction • Kelompok 2 Data Mining • Ditenagai Python FastAPI &amp; Vercel
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
